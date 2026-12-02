@@ -40,7 +40,7 @@ ALLOWED_IPS = {ipaddress.ip_address(a) for a in (
 
 
 # Assembly versions that look like IPv4 addresses but are not (Extron.Features.Contracts).
-VERSION_STRINGS = {"5.4.0.0", "4.12.0.0"}
+VERSION_STRINGS = {"5.4.0.0", "5.20.0.0", "4.12.0.0"}
 
 
 def email_ok(addr):
@@ -178,6 +178,9 @@ PE_BAD = re.compile("[A-Za-z]:" + re.escape(BS) + "|" + re.escape(BS * 2) + r"[A
 
 
 def approved_binaries(root):
+    # {path: sha256}. Keyed by path, not digest, so two paths may share identical
+    # reviewed bytes (the per-app dist/ folders can hold the same DLL). Matches the
+    # release-side manifest loader in scripts/release/check_patterns.py.
     found = {}
     try:
         with open(os.path.join(root, APPROVED_BIN), encoding="utf-8") as f:
@@ -185,7 +188,7 @@ def approved_binaries(root):
                 line = line.strip()
                 if line and not line.startswith("#"):
                     digest, name = line.split(None, 1)
-                    found[digest.lower()] = name.strip()
+                    found[name.strip()] = digest.lower()
     except (OSError, ValueError):
         pass
     return found
@@ -210,7 +213,7 @@ def binary_problem(root, rel, approved=None):
     if not data.startswith(b"MZ"):
         return "%s: not a PE file" % rel
     approved = approved_binaries(root) if approved is None else approved
-    if approved.get(hashlib.sha256(data).hexdigest()) != rel:
+    if approved.get(rel) != hashlib.sha256(data).hexdigest():
         return "%s: not listed in %s (look at it, then add its sha256)" % (rel, APPROVED_BIN)
     for s in pe_strings(data):
         if PE_BAD.search(s):

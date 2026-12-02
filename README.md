@@ -22,7 +22,7 @@ Adds one DLL to Extron's Global Configurator Pro, GUI Designer and Toolbelt so t
 
 | Item | Needed |
 |---|---|
-| Apps | GCP, GUI Designer or Toolbelt with `Extron.Features.Contracts` 5.4.0.0 |
+| Apps | GCP or Toolbelt with `Extron.Features.Contracts` 5.20.0.0, or GUI Designer with 5.4.0.0 |
 | OS | Windows for the apps; a POSIX shell such as Git Bash for the scripts, or copy the DLL by hand |
 | To rebuild | .NET SDK (6.0 or later) with the net472 reference pack, which `dotnet build` restores itself |
 
@@ -54,16 +54,16 @@ rm /path/to/Extron/{GCP,"GUI Designer",Toolbelt}/Extron.Features.Factory.dll
 
 | Product | Contracts version | Deliverable |
 |---|---|---|
-| GCP (Global Configurator Pro) | 5.4.0.0 | `dist/GCP/Extron.Features.Factory.dll` |
+| GCP (Global Configurator Pro) | 5.20.0.0 | `dist/GCP/Extron.Features.Factory.dll` |
 | GUI Designer | 5.4.0.0 | `dist/GUIDesigner/Extron.Features.Factory.dll` |
-| Toolbelt | 5.4.0.0 | `dist/Toolbelt/Extron.Features.Factory.dll` |
+| Toolbelt | 5.20.0.0 | `dist/Toolbelt/Extron.Features.Factory.dll` |
 
 ## How it works
 
 `Extron.Features.dll` loads a sibling `Extron.Features.Factory.dll` from the install folder through MEF, with no strong-name, Authenticode or whitelist check. The DLL here exports an `IUserFeatures` whose indexer returns `true` for every flag name. That satisfies the check
 `FeaturesProvider.instance["show-user-accessible-flags"]` that each app's menu builder makes before it adds the menu item.
 
-All three apps ship the same `IUserFeatures` interface in Contracts 5.4.0.0. One source file, [`src/AllEnabledUserFeatures.cs`](src/AllEnabledUserFeatures.cs), is built once per app against that app's own `Extron.Features.Contracts.dll`. The three DLLs behave the same, and the per-app folders in `dist/` only tell you which install produced which file.
+The same `IUserFeatures` interface ships in Contracts 5.4.0.0 (GUI Designer) and 5.20.0.0 (GCP, Toolbelt) — same members, same flag list, only the assembly version differs. One source file, [`src/AllEnabledUserFeatures.cs`](src/AllEnabledUserFeatures.cs), is built once per app against that app's own `Extron.Features.Contracts.dll`, so the DLL carries the matching version for MEF to bind. The DLLs behave the same, and the per-app folders in `dist/` only tell you which install produced which file.
 
 ## Build
 
@@ -81,7 +81,7 @@ Output lands in `dist/<AppKey>/`.
 
 - Composition is one-shot: `FeaturesProvider._didCompose` latches true in a `finally` block on the first flag access. Exit the app fully before you install the DLL.
 - A stale `features.json` under `%PUBLIC%\Documents\Extron\Features\<App>\<version>\` can hide the menu even after the Factory loads. Delete it by hand if the menu still doesn't show.
-- Extron updates can change the Contracts version. These DLLs are built for 5.4.0.0 and need a rebuild if an update changes it.
+- Extron updates can change the Contracts version, which forces a rebuild. GCP and Toolbelt have already moved to 5.20.0.0; GUI Designer is still on 5.4.0.0. If an update bumps a version again, rebuild that app's DLL against its new `Extron.Features.Contracts.dll`.
 
 </details>
 

@@ -14,6 +14,11 @@ SRC="$REPO/src/AllEnabledUserFeatures.cs"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
+# On Windows Git Bash the Windows MSBuild can't read POSIX paths like /c/... ,
+# so hand it native paths. A no-op where cygpath isn't present (Linux, macOS).
+winpath() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+SRC_P="$(winpath "$SRC")"
+
 test -f "$SRC" || { echo "missing $SRC"; exit 1; }
 command -v dotnet >/dev/null || { echo "dotnet not found; install the .NET SDK (6.0+)"; exit 1; }
 
@@ -28,6 +33,7 @@ for pair in "GCP:GCP" "GUIDesigner:GUI Designer" "Toolbelt:Toolbelt"; do
 
   proj="$WORK/$dist"
   mkdir -p "$proj"
+  contracts_p="$(winpath "$contracts")"
   cat > "$proj/Extron.Features.Factory.csproj" <<EOF
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -35,16 +41,20 @@ for pair in "GCP:GCP" "GUIDesigner:GUI Designer" "Toolbelt:Toolbelt"; do
     <AssemblyName>Extron.Features.Factory</AssemblyName>
     <RootNamespace>Extron.Features.Factory</RootNamespace>
     <Deterministic>true</Deterministic>
+    <!-- No PDB: its debug directory entry embeds the build path, which on a
+         developer box carries a user name. DebugType=none keeps the DLL clean. -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AssemblyVersion>5.4.0.0</AssemblyVersion>
     <FileVersion>5.4.0.0</FileVersion>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$SRC" />
+    <Compile Include="$SRC_P" />
     <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="Extron.Features.Contracts">
-      <HintPath>$contracts</HintPath>
+      <HintPath>$contracts_p</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
