@@ -60,7 +60,7 @@ rm /path/to/Extron/{GCP,"GUI Designer",Toolbelt}/Extron.Features.Factory.dll
 
 ## How it works
 
-`Extron.Features.dll` loads a sibling `Extron.Features.Factory.dll` from the install folder through MEF, with no strong-name, Authenticode or whitelist check. The DLL here exports an `IUserFeatures` whose indexer returns `true` for every flag name. That satisfies the check
+`Extron.Features.dll` loads a sibling `Extron.Features.Factory.dll` from the install folder through MEF, with no strong-name, Authenticode or whitelist check. The DLL here exports an `IUserFeatures` whose indexer returns `true` for every flag except a few left off by default (`ignore-firmware-capability-check`, `tb-allow-unknown-devices`, `bypass-hardware-verification`, and `allow-internal-metrics`). That still satisfies the check
 `FeaturesProvider.instance["show-user-accessible-flags"]` that each app's menu builder makes before it adds the menu item.
 
 The same `IUserFeatures` interface ships in Contracts 5.4.0.0 (GUI Designer) and 5.20.0.0 (GCP, Toolbelt) — same members, same flag list, only the assembly version differs. One source file, [`src/AllEnabledUserFeatures.cs`](src/AllEnabledUserFeatures.cs), is built once per app against that app's own `Extron.Features.Contracts.dll`, so the DLL carries the matching version for MEF to bind. The DLLs behave the same, and the per-app folders in `dist/` only tell you which install produced which file.

@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-06
+
+**Upgrading:** re-run the Feature Flag Manager and click Apply. It swaps the earlier all-on DLL for this one, which switches four flags off. If you copied the DLL in by hand, drop in the new build the same way.
+
+### Changed
+
+- The drop-in no longer turns on every flag. Four stay off by default. Two are what crashes or disconnects devices: `ignore-firmware-capability-check` (the app stops checking whether a device's firmware supports a feature before using it) and `tb-allow-unknown-devices` (Toolbelt sends commands to devices it doesn't recognize). `bypass-hardware-verification` skips the build-and-upload hardware check, and `allow-internal-metrics` is internal telemetry. Everything else stays on, and the Feature Flag Control menu still shows. To turn one back on, edit the default-off set in `src/AllEnabledUserFeatures.cs` and rebuild.
+
 ## [1.2.0] - 2026-12-06
 
 **Upgrading:** nothing to do. This release adds the optional Feature Flag Manager, and the DLLs are unchanged.

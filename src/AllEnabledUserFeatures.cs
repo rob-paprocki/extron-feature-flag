@@ -15,19 +15,35 @@ namespace Extron.Features.Factory
     [Export(typeof(IUserFeatures))]
     public class AllEnabledUserFeatures : IUserFeatures
     {
+        // Flags left OFF by default, chosen from what the decompiled apps actually do
+        // with them. Two put a device at risk: ignore-firmware-capability-check makes the
+        // app skip the firmware-capability check and use features the firmware may not
+        // have, and tb-allow-unknown-devices makes Toolbelt send commands to devices it
+        // doesn't recognize. bypass-hardware-verification skips the build/upload hardware
+        // check, and allow-internal-metrics is telemetry (not wired up in current builds,
+        // off for good measure). Everything else is on. Turn one on only on purpose, by
+        // editing this set and rebuilding.
+        private static readonly HashSet<string> _denied = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "ignore-firmware-capability-check",
+            "tb-allow-unknown-devices",
+            "bypass-hardware-verification",
+            "allow-internal-metrics",
+        };
+
         private readonly Dictionary<string, bool> _all = BuildAllFlags();
 
         public UserFeatureClientStateEnum Status => UserFeatureClientStateEnum.Ready;
         public UserFeaturesClientInitialStatusEnum InitialOnlineStatus => UserFeaturesClientInitialStatusEnum.Online;
         public bool Online => true;
-        public bool this[string flagName] => true;
+        public bool this[string flagName] => flagName == null || !_denied.Contains(flagName);
         public DateTime? LastCheckIn => DateTime.Now;
         public string UserName { get; set; } = "FeatureFlagMode";
         public Dictionary<string, bool> AllFlags => _all;
 
         // Enumerate the shipped Contracts' FeatureFlagKeys consts (any namespace) so the
-        // in-app Feature Flag manager lists every flag ON. The indexer already returns
-        // true for any key regardless of this dictionary.
+        // in-app Feature Flag manager lists them, each with the same on/off value the
+        // indexer returns (everything on except the default-off set above).
         private static Dictionary<string, bool> BuildAllFlags()
         {
             var dict = new Dictionary<string, bool>();
@@ -55,6 +71,7 @@ namespace Extron.Features.Factory
                 }
             }
             catch { }
+            foreach (var k in _denied) dict[k] = false;
             return dict;
         }
     }

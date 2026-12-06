@@ -1,6 +1,6 @@
 # Prebuilt DLLs that may be published, each one looked at by a person (embedded strings
 # checked for user paths and emails). "<sha256>  <path>", pinned to the exact bytes reviewed.
 # A rebuilt DLL is refused until someone looks again and re-pins it.
-14cf063b0ca9765e82b2e33330ed272f3116af4678c9be33eb169e28dcbf568d  dist/GCP/Extron.Features.Factory.dll
-caf9607f15a6ca40caebe29279bdc3ac630a33b81168b89e471655cf62b1bb03  dist/GUIDesigner/Extron.Features.Factory.dll
-14cf063b0ca9765e82b2e33330ed272f3116af4678c9be33eb169e28dcbf568d  dist/Toolbelt/Extron.Features.Factory.dll
+d511a644737cc032205ede7c04e2554d54c699c74702591c3da8160b210b7ff1  dist/GCP/Extron.Features.Factory.dll
+460b693c847168981c7508abee1dfe473b8a41b95ed88324e512aeb38966e6cb  dist/GUIDesigner/Extron.Features.Factory.dll
+d511a644737cc032205ede7c04e2554d54c699c74702591c3da8160b210b7ff1  dist/Toolbelt/Extron.Features.Factory.dll
