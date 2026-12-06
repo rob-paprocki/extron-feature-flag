@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>FeatureFlagManager</AssemblyName>
+    <RootNamespace>Extron.FeatureFlag.Manager</RootNamespace>
+    <Deterministic>true</Deterministic>
+    <!-- No PDB: its debug directory entry embeds the build path, which on a
+         developer box carries a user name. DebugType=none keeps the EXE clean. -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <AssemblyTitle>Extron Feature Flag Manager</AssemblyTitle>
+    <Product>Extron Feature Flag Manager</Product>
+    <!-- A 3-part version only. The SDK derives the four-part AssemblyVersion and
+         FileVersion from it at build time; a four-part literal here would trip the
+         release IP-address scan. -->
+    <Version>0.1.0</Version>
+    <UseWindowsForms>false</UseWindowsForms>
+  </PropertyGroup>
+
+  <!-- The net472 reference assemblies as a NuGet package, so `dotnet build` works
+       on the Linux release runner (where no targeting pack is installed), not only
+       on a Windows box. Build-time only; nothing ships in the EXE. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Explicit references (not UseWindowsForms) so the project also compiles on
+       the Linux release runner against the net472 reference assemblies. -->
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <!-- The reviewed, pinned Factory DLLs are the trusted payload. The EXE writes
+       these bytes straight to disk, so what it installs is exactly what shipped. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\dist\GCP\Extron.Features.Factory.dll">
+      <LogicalName>FFM.GCP.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\dist\GUIDesigner\Extron.Features.Factory.dll">
+      <LogicalName>FFM.GUIDesigner.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\dist\Toolbelt\Extron.Features.Factory.dll">
+      <LogicalName>FFM.Toolbelt.dll</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

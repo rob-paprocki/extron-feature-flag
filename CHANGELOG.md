@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-06
+
+**Upgrading:** nothing to do. This release adds the optional Feature Flag Manager, and the DLLs are unchanged.
+
+### Added
+
+- `tools/FeatureFlagManager`: a small Windows app that turns the Feature Flag Control menu on or off per app from checkboxes, in place of copying DLLs by hand. It writes the DLL under the exact name the app loads and with no Mark-of-the-Web, so a copy that failed to load after a browser download is fixed in one click, and it puts the file back after an Extron update clears the install folder. It prompts for admin. GlobalScripter isn't covered yet; it needs the native shim.
+
 ## [1.1.0] - 2026-12-02
 **Upgrading:** on GCP or Toolbelt, swap in the new `Extron.Features.Factory.dll` for each; the old one stopped loading once those apps updated. GUI Designer is untouched, so leave its DLL alone.
 
