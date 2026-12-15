@@ -21,14 +21,19 @@ namespace Extron.Features.Factory
         // have, and tb-allow-unknown-devices makes Toolbelt send commands to devices it
         // doesn't recognize. bypass-hardware-verification skips the build/upload hardware
         // check, and allow-internal-metrics is telemetry (not wired up in current builds,
-        // off for good measure). Everything else is on. Turn one on only on purpose, by
-        // editing this set and rebuilding.
+        // off for good measure). gcp-allow-json-export adds GC Pro's Export->JSON item,
+        // whose export always runs a project-repair pass; that repair touches WPF UI on a
+        // threadpool thread and throws "The calling thread must be STA", crashing GC Pro.
+        // The defect is in GC Pro's own threading, so we keep the entry point off.
+        // Everything else is on. Turn one on only on purpose, by editing this set and
+        // rebuilding.
         private static readonly HashSet<string> _denied = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "ignore-firmware-capability-check",
             "tb-allow-unknown-devices",
             "bypass-hardware-verification",
             "allow-internal-metrics",
+            "gcp-allow-json-export",
         };
 
         private readonly Dictionary<string, bool> _all = BuildAllFlags();

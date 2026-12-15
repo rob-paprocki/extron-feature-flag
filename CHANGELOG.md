@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-15
+
+**Upgrading:** re-run the Feature Flag Manager and click Apply, which swaps in this build. If you copied the DLL in by hand, drop in the new one the same way. After this, GC Pro no longer offers Export to JSON.
+
+### Changed
+
+- One more flag stays off by default: `gcp-allow-json-export`. With it on, GC Pro shows an Export to JSON command, and that export always runs a project-repair pass. The repair reconciles embedded drivers on a worker thread while touching a UI component that only works on the main thread, so GC Pro throws "The calling thread must be STA" and the export crashes. The bug is in GC Pro itself; keeping the flag off keeps the command hidden so you can't reach it. The four flags from 1.3.0 stay off as well, and the Feature Flag Control menu still shows. To turn one back on, edit the default-off set in `src/AllEnabledUserFeatures.cs` and rebuild.
+
 ## [1.3.0] - 2026-12-06
 
 **Upgrading:** re-run the Feature Flag Manager and click Apply. It swaps the earlier all-on DLL for this one, which switches four flags off. If you copied the DLL in by hand, drop in the new build the same way.
